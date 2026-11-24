@@ -19,22 +19,28 @@ else
 fi
 mkdir -p $OUT
 setrate() { $E tc class change dev e2c parent 1: classid 1:10 htb rate ${1}bit ceil ${1}bit burst 1600 cburst 1600; }
-$G iperf3 -s -D -1 >/dev/null 2>&1 || true
+# Server persisten: menghindari balapan bind pada server one-off (-1 -D) antar uji berurutan.
+stop_servers() { $G pkill -x iperf3 >/dev/null 2>&1 || true; pix "pkill -x iperf3" >/dev/null 2>&1 || true; }
+start_g_server() { $G pkill -x iperf3 >/dev/null 2>&1 || true; sleep 0.5; $G iperf3 -s -D >/dev/null 2>&1; sleep 1; }
+start_pi_server() { pix "pkill -x iperf3" >/dev/null 2>&1 || true; sleep 0.5; pix "iperf3 -s -D" >/dev/null 2>&1; sleep 1; }
+trap stop_servers EXIT
+start_g_server
 
 echo "== 1) Kapasitas uplink (UDP 120% target, 30 s × 3)"
 for R in 5000000 1200000; do
   setrate $R
   for k in 1 2 3; do
-    $G iperf3 -s -1 -D; sleep 0.5
     pix "iperf3 -c 10.20.0.2 -u -b $((R*12/10)) -t 30 -l 1200 -J" > $OUT/ul_${R}_$k.json
     $E tc -s -j qdisc show dev e2c > $OUT/ul_${R}_${k}_qdisc.json
+    sleep 0.5
   done
 done
 setrate 5000000
 echo "== 2) Kapasitas downlink 10 Mbit/s"
+start_pi_server
 for k in 1 2 3; do
-  pix "iperf3 -s -1 -D"; sleep 0.5
   $G iperf3 -c 10.30.0.2 -u -b 12000000 -t 30 -l 1200 -J > $OUT/dl_$k.json
+  sleep 0.5
 done
 echo "== 3) Delay tetap: ping 100× tanpa beban (dengan dan tanpa netem)"
 pix "ping -c 100 -i 0.2 -I 10.30.0.2 10.20.0.2" > $OUT/ping_with_delay.txt
@@ -45,7 +51,6 @@ $E tc qdisc change dev mv0 root handle 1: netem delay 15ms limit 100000
 $C tc qdisc change dev c2g root handle 1: netem delay 50ms limit 100000
 echo "== 4) Batas FIFO + tunda penuh: jenuhkan 1,2 Mbit/s dengan 2 Mbit/s selama 10 s sambil ping"
 setrate 1200000
-$G iperf3 -s -1 -D; sleep 0.5
 pix "iperf3 -c 10.20.0.2 -u -b 2000000 -t 12 -l 1200" > /dev/null &
 ( for i in $(seq 1 120); do echo "$(date +%s%N) $($E tc -s -j qdisc show dev e2c)"; sleep 0.1; done ) > $OUT/fifo_backlog.txt &
 sleep 2; pix "ping -c 40 -i 0.25 -I 10.30.0.2 10.20.0.2" > $OUT/ping_saturated.txt

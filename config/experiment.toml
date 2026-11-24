@@ -49,14 +49,14 @@ queue_max_bytes = 1048576
 save_received = true      # simpan bitstream video yang diterima GCS (received.h264), dokumentasi visual; bukan metrik
 
 [rate]
-rtt_ref_ms = -1.0          # WAJIB diisi dari calib_rttref.py sebelum data utama
+rtt_ref_ms = 65.31          # WAJIB diisi dari calib_rttref.py sebelum data utama
 increase_rule = "median"    # keputusan K2 (2026-11-04): median q dalam jendela 1 s < 20 ms; "all" = rumusan proposal awal
 
 [net]
 pc_if = "enp1s0"           # NIC Ethernet PC lab (cek `ip -br link`)
-pi_ssh = "haydar@192.168.2.107"   # Pi lab ini: pengguna "haydar", sshd di port 26 (dipatok di
-                                  # ~/.ssh/config dan /root/.ssh/config, jadi tidak ditulis di sini).
-                                  # Nilai ini dicatat di manifest: jangan diubah antarblok.
+pi_ssh = "haydar@10.10.0.2"   # jalur lokal lewat kabel (tanpa emulator). Pengguna "haydar",
+                              # sshd di port 26 (dipatok di ~/.ssh/config dan /root/.ssh/config).
+                              # Nilai ini dicatat di manifest: jangan diubah antarblok.
 pi_dir = "/home/haydar/bvlos-testbed"
 pc_local_ip = "10.10.0.1"
 pi_local_ip = "10.10.0.2"

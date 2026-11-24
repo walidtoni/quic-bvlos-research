@@ -6,6 +6,7 @@
 /results_*/
 /calib/out_tc/
 /calib/out_tc_clab/
+/calib/*.log
 
 # Topologi Containerlab yang dihasilkan emu/clab.py (path absolut mesin ini)
 /emu/clab/*.clab.yml

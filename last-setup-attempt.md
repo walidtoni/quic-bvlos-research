@@ -1,40 +1,80 @@
-The Wi-Fi phase of the Pi setup is **complete and verified**, including the encoder question. Here's the state:
+# Lab bring-up status (continuation of the Wi-Fi-phase note)
 
-## Done on the Pi 5 (verified, not assumed)
+Last updated 2026-11-24. The Wi-Fi phase note is superseded: the cable phase, lab calibration,
+and the 8-run pilot are now done.
 
-| Item | Evidence |
+## Host and network
+
+| Item | State |
 |---|---|
-| Model / OS | `Raspberry Pi 5 Model B Rev 1.0`, Debian 13 (trixie), kernel 6.18, **8 GB** |
-| SSH | key auth as `haydar` on port 26; `sudo -n` works |
-| Packages | setup_pi.sh now completes end-to-end (Rust 1.100 + pinned **1.85.0** toolchain auto-installed) |
-| `companion` | built **natively** on the Pi, aarch64 ELF, checksum `e68716ef…` = your PC copy (`calib/deployed_checksums.txt`) |
-| Deployment | `~/bvlos-testbed/{bin,data,certs,python}`; clip `95ef10a0…` = `clip.json` |
-| GStreamer | `x264enc`, `h264parse`, `decodebin`, `avdec_h264` present; `v4l2h264enc` absent (expected) |
-| I5 instrumentation | `vcgencmd` fixed: `temp`, `throttled=0x0` readable over SSH |
-| **Encoder calibration** | **LULUS** — see below |
+| Pi | Raspberry Pi 5 Model B, 8 GB, Debian 13 (trixie), kernel 6.18.39, hostname `raspberry-pi`, user `haydar`, sshd port 26 |
+| Cable | PC `enp1s0` (1 Gb/s) ↔ Pi `eth0`. Pi: `10.10.0.2/24`, `10.30.0.2/24`, route `10.20.0.0/24 via 10.30.0.1`; PC: `10.10.0.1/24` from `netns_setup.sh` |
+| Pi Wi-Fi | `WIFI_5G`, `192.168.1.10` (default route, management/internet). Tailscale also up (`100.99.96.15`) |
+| PC Wi-Fi | now `192.168.1.x` (different from the old `192.168.2.x`) |
+| `pi_ssh` | `haydar@10.10.0.2` (local cable path, no emulator). `~/.ssh/config` and `/root/.ssh/config` pin port 26 |
+| Root SSH | PC root reuses `/home/tony/.ssh/id_ed25519` via `/root/.ssh/config`; no separate Pi key needed |
+| Governor | `performance` on all 4 cores (set by hand; **not persistent across reboot**). Idle ~60–65 °C, `throttled=0x0` |
 
-**Encoder result (`calib/enc_x264/encoder_calibration.csv`):** all 8 bitrate steps within **±1.6 %**, **fps 29.97–30.02**, every step `applied=1`, response 0.0–1.2 s, Pi at 65–68 °C with no throttling. So the primary profile (1280×720, 30 fps, GOP 30) stands and **no fallback profile is needed** — that was the biggest open risk on a Pi 5.
+`check_setup.py` (hwil, as root): **OK 39 / PERINGATAN 1 / GAGAL 0**. The only warning is
+"code not committed", which the freeze clears.
 
-## Bugs I found and fixed on the way
+## Calibration (Tabel 3.4)
 
-1. **`vcgencmd` was broken** — `/dev/vcio_gencmd` is `root:video` and `haydar` wasn't in `video`. Fixed (`usermod -aG video`), made permanent in `setup_pi.sh`, and `setup_pi.sh` no longer dies on `set -e` when it fails (sysfs fallback).
-2. **`ardupilot_dir` pointed at a non-existent path** (`main/tools/…`; SITL is in `main/project/tools/…`). This would have broken **every** run. Fixed in all 7 configs; `check_setup` now goes from GAGAL → OK.
-3. **`temp_start_max_c = 55`** would have made the orchestrator wait forever (this Pi idles at **~60–62 °C**, fan at state 2). Set provisionally to **70 °C**, to be frozen from pilot data.
-4. **`preflight()`** parsed `vcgencmd` with no error handling → now uses `_pi_temp()` (sysfs fallback) and `_pi_throttled()` (fails loudly instead of silently reporting 0).
-5. Pi-5 adaptations from the previous turn all validated: `backend = "x264"`, backend-aware GStreamer check, interface auto-detection (`eth0` confirmed on this Pi 5).
+| Item | Result |
+|---|---|
+| 7.1 `calib_tc.sh` | UL 5.0 → 4.821, UL 1.2 → 1.157, DL 10 → 9.641 Mbit/s (3.6 % low, within ±5 %); fixed delay **64.99 ms**; bfifo max **255 380 B**; saturated RTT **1 766 ms**. All pass |
+| 7.3 instrumentation | 0/600 lost; RTT median **0.270 ms**, P95 **2.639 ms** → one-way ≈ 0.135 ms |
+| 7.6 RTT_ref | **65.31 ms**, spread **0.01 ms** → LULUS, written to `config/experiment.toml` |
+| 7.4 encoder | `x264`, 1280×720, 30 fps, GOP 30 (Pi 5 has no `v4l2h264enc`). Previous session's self-test: all 8 steps within ±1.6 %, ~30 fps, `applied=1` → **profile stands, no fallback** |
 
-## What's left (2 items + 1 decision)
+## Pilot: 8/8 SAH (`runs_pilot/`), ~3.2 min/run
 
-**1. Root-side SSH** — needs your PC sudo password, which I don't have (one attempt with the Pi password failed, so I stopped):
-```bash
-sudo sh -c 'mkdir -p /root/.ssh && cp /home/tony/.ssh/config /root/.ssh/config && chmod 600 /root/.ssh/config'
-sudo sh -c 'ls /root/.ssh/id_ed25519 >/dev/null 2>&1 || ssh-keygen -t ed25519 -N "" -f /root/.ssh/id_ed25519'
-sudo ssh-copy-id -i /root/.ssh/id_ed25519.pub -p 26 haydar@192.168.2.107
-sudo ssh -o BatchMode=yes haydar@192.168.2.107 'echo ROOT_OK'     # ← the only line I need to see
-```
+Development data (1 run per cell), not thesis data.
 
-**2. Cable phase** (when you plug the cable into `enp1s0`): §5.3 `nmcli` profile on the Pi (I deliberately didn't create it while eth0 has no carrier — activation can't be verified), then on the PC `sudo nmcli dev set enp1s0 managed no`, `sudo emu/netns_setup.sh enp1s0`, `sudo -E ~/venv-ardupilot/bin/python3 python/check_setup.py`, and then `calib_tc.sh` → `calib_rttref.py --write` (§7.1, §7.6).
+| cfg | scn | I1 | I2 | I3 | I4 | I5 | P95 (ms) | ΔRTT |
+|---|---|---|---|---|---|---|---|---|
+| B0 | M1 | 0 | 1 | 1 | 1 | 1 | 157.4 | — |
+| B0 | M2 | 0 | 0 | 0 | 0 | 1 | 2000.0 | — |
+| B1a | M1 | 0 | 1 | 1 | 1 | 1 | 153.3 | — |
+| B1a | M2 | 0 | 0 | 0 | 0 | 1 | 1971.7 | 0.7 % |
+| B1b | M1 | 0 | 1 | 1 | 1 | 1 | 157.7 | — |
+| B1b | M2 | 0 | 1 | 0 | 1 | 1 | 1105.5 | 48.2 % |
+| B2 | M1 | 0 | 1 | 1 | 1 | 1 | 158.2 | — |
+| B2 | M2 | 0 | 1 | 0 | 1 | 1 | 1131.7 | 47.1 % |
 
-**3. Decision before the freeze:** `bvlos-testbed` is still outside any git repo, so §9's freeze commands and the manifest's `git_commit`/`git_dirty` can't work. Say the word and I'll `git init` it (or move it into `main/project`).
+I5: CPU mean ~18 %, RSS max ~135 MB, temp max 68.3 °C, no throttling → H4 resources comfortable.
 
-Two housekeeping notes: this Pi's `haydar` has **passwordless sudo** and is in `docker` (fine for a lab box, worth knowing), and your Pi password is now in this transcript — `passwd` on the Pi is a cheap cleanup. `check_setup` non-root currently reports **19 OK / 2 PERINGATAN / 1 GAGAL**, where the only GAGAL is "not root" — which will disappear the moment you run it with `sudo -E` after root SSH is in place.
+**New finding (M1).** I1 fails at P95 ~153–158 ms (limit 150) in every configuration. The tail is in the
+uplink: slow probes have up-delay ~133 ms vs ~50 ms baseline — exactly one ~50 kB I-frame (80 ms at
+5 Mbit/s) ahead of the ACK. The down path is unchanged. The encoder workload matches the clab run
+byte-for-byte, but clab's M1 P95 was ~89 ms. P and A cannot reach the network FIFO, consistent with H3.
+This is an indicator result, not a procedural fault, so nothing was changed.
+
+**M2** matches the clab projection: B1b/B2 pass I2/I4/I5 and fail I1/I3; B0/B1a also fail I2/I4.
+ΔRTT(B2) = 47.1 % (E = 985.7 ms) on this run, below the 60 % H2 target; the 5 main runs decide it
+(CUBIC bimodality). The 15–40 s descriptive window: B1b/B2 I3 passes (196.7/200.3 ms), I1 still fails
+(230/263 ms).
+
+## Decisions before freeze
+
+- Encoder `x264`, 1280×720, 30 fps, GOP 30 stands.
+- `temp_start_max_c = 70 °C` stands (pilot max 68.3 °C; no run waited).
+- Criteria unchanged; the M1 I1 failure is reported, not tuned away.
+
+## Next
+
+1. Freeze: commit everything + `git tag freeze-1`; re-run `check_setup` so `git_dirty` is false.
+2. `plan`, then 5 × `block` (40 runs), then `stability`.
+3. `analysis.analyze ../runs --out ../results`; write Bab 5.
+
+## Housekeeping
+
+- `calib/calib_tc.sh` now uses one persistent iperf3 server per direction; the previous one-off
+  `-1 -D` pair raced on rebind and aborted after the first 30 s test.
+- `scripts/pi_watch.sh` added: live Pi CPU/RAM/temp/throttle/process view over SSH (read-only).
+- `calib/*.log` added to `.gitignore`.
+- `calib_tc`/`calib_instr` outputs and `runs_pilot/`/`results_pilot/` stay gitignored; raw data stays
+  on this PC.
+- The testbed repo has remote `origin` (github.com/walidtoni/quic-bvlos-research); no push since `Init`.
+- Pi passwordless sudo did **not** survive (sudo now asks for a password); the Pi-side privileged steps
+  were run interactively. `passwd` on the Pi is still worth doing if the old password is in any transcript.

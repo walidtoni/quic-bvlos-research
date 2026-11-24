@@ -1,0 +1,1 @@
+n=600 hilang=0 RTT median=0.270 ms P95=2.639 ms → tunda satu arah ≈ 0.135 ms (P95 1.320 ms)
