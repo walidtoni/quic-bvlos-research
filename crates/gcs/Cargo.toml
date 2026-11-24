@@ -1,0 +1,9 @@
+[package]
+name = "gcs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+quiche = { workspace = true }
+tbcore = { workspace = true }

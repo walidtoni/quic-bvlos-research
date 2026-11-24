@@ -1,0 +1,26 @@
+{
+ "source": "Ahmad, I.; Fengjun, S.; Bibi, K.; Slaman Pathan, M. (2026). UAV-OBB: An Aerial Urban Vehicle Dataset with Oriented Bounding Boxes for Remote Sensing Object Detection in Smart Cities. Mendeley Data, V3, doi:10.17632/6snrjwcpkh.3 (diperoleh melalui unggahan ulang Kaggle jocelyndumlao/uav-obb-urban-vehicle-detection-dataset)",
+ "license": "CC BY 4.0 (lisensi sumber asli Mendeley Data; label CC0 pada unggahan ulang Kaggle tidak dipakai)",
+ "sha256": "95ef10a058a46da66fe5dd7539ec9b878cce85eebe3e55238e9201f2e5207255",
+ "original_file": "test_video.mp4",
+ "trim_start_s": 0.0,
+ "segment_s": 38.9,
+ "construction": "maju-mundur-maju (ping-pong)",
+ "ffprobe": {
+  "programs": [],
+  "streams": [
+   {
+    "width": 1280,
+    "height": 720,
+    "r_frame_rate": "30/1",
+    "bit_rate": "14728784",
+    "nb_read_frames": "3487"
+   }
+  ],
+  "format": {
+   "duration": "116.233333"
+  }
+ },
+ "metadata_stripped": true,
+ "changes": "dipotong 0-38,9 s, diskalakan 1280x720 30 fps, disusun maju-mundur-maju, dikodekan ulang H.264, audio dan metadata dibuang"
+}

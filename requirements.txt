@@ -1,0 +1,8 @@
+# Versi minimum; bekukan dengan `pip freeze > requirements.lock` setelah pilot.
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+scipy>=1.10
+pymavlink>=2.4.40   # hanya untuk sitl_prepare.py di PC
+tomli>=2.0; python_version < "3.11"
+pytest>=7

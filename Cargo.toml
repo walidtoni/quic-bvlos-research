@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = ["crates/tbcore", "crates/companion", "crates/gcs"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+
+[workspace.dependencies]
+# Versi dikunci sesuai Batasan Masalah 1.3 butir 4 (dibekukan sebelum data utama).
+quiche = { version = "=0.26.1" }
+tbcore = { path = "crates/tbcore" }
+
+[profile.release]
+opt-level = 3
+debug = 1          # simbol untuk diagnosis crash pada Raspberry Pi 4
+lto = "thin"

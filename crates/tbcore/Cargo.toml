@@ -1,0 +1,9 @@
+[package]
+name = "tbcore"
+description = "Inti testbed: format pesan, MAVLink minimal, mekanisme P (antrean) dan A (laju), fragmentasi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# Sengaja tanpa dependensi eksternal agar dapat diuji unit tanpa jaringan.

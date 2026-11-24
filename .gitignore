@@ -1,0 +1,37 @@
+# Keluaran run dan kalibrasi (data mentah disimpan terpisah; lihat Dokumentasi Bagian 9)
+/runs/
+/runs_*/
+/calib_runs/
+/results/
+/results_*/
+/calib/out_tc/
+/calib/out_tc_clab/
+
+# Topologi Containerlab yang dihasilkan emu/clab.py (path absolut mesin ini)
+/emu/clab/*.clab.yml
+/emu/clab/clab-bvlos/
+
+# Build
+/target/
+
+# Klip sumber (±214 MB) disimpan di luar git; data/clip.json (sumber, lisensi, SHA-256) tetap dilacak
+/data/clip.mp4
+/runs_archive/
+/calib/out_tls/
+live_view_log.csv
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Kunci/privat TLS yang dihasilkan certs/gen_certs.sh (skripnya sendiri tetap dilacak)
+*.pem
+*.key
+!certs/*.example.pem
+
+# Editor/OS
+.DS_Store
+*.swp

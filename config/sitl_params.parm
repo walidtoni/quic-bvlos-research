@@ -1,0 +1,19 @@
+# Parameter tambahan ArduPlane SITL (dibekukan bersama berkas misi).
+# Failsafe GCS dimatikan agar probe/penurunan kapasitas tidak mengubah misi.
+FS_GCS_ENABL 0
+FS_LONG_ACTN 0
+FS_SHORT_ACTN 3
+THR_FAILSAFE 0
+# Kecepatan jelajah nominal 20 m/s, ketinggian 100 m (Subbab 2.2.1).
+# ArduPlane 4.4.0 (dibekukan) memakai TRIM_ARSPD_CM; AIRSPEED_CRUISE baru ada sejak 4.5.
+TRIM_ARSPD_CM 2000
+# Pemeriksaan pra-arm tidak bermakna di SITL (juga diset ulang oleh sitl_prepare.py)
+ARMING_CHECK 0
+WP_RADIUS 90
+# Laju aliran telemetri bawaan SERIAL1 diperkecil; adapter meminta GLOBAL_POSITION_INT 4 Hz
+SR1_POSITION 0
+SR1_EXTRA1 0
+SR1_EXTRA2 0
+SR1_EXTRA3 0
+SR1_RAW_SENS 0
+SR1_EXT_STAT 1

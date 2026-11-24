@@ -1,0 +1,2 @@
+e68716ef1056071ed3ec8a0d801799c75a6646f96bcc0b2a3ec9879cbd0d20b6  /home/haydar/bvlos-testbed/bin/companion
+95ef10a058a46da66fe5dd7539ec9b878cce85eebe3e55238e9201f2e5207255  /home/haydar/bvlos-testbed/data/clip.mp4

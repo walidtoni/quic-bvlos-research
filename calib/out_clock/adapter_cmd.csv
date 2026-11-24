@@ -1,0 +1,2 @@
+event,txid,command_id,t_ns,result,note
+setup_ack,,511,12069376230478,0,SET_MESSAGE_INTERVAL

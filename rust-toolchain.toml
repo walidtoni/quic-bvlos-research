@@ -1,0 +1,4 @@
+[toolchain]
+# Kunci versi compiler (Batasan 1.3 butir 4). Ganti hanya sebelum pilot.
+channel = "1.85.0"
+targets = ["aarch64-unknown-linux-gnu"]

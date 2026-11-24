@@ -1,0 +1,134 @@
+{
+ "run_id": "b1-B2-M2",
+ "config": "B2",
+ "scenario": "M2",
+ "mode": "local",
+ "t_start_ns": 2709310398053,
+ "t_end_ns": 2783364741060,
+ "exit_codes": {
+  "gcs": 0,
+  "comp": 0,
+  "monitor": 0,
+  "adapter": 0,
+  "instr": 0,
+  "emu": 0,
+  "sitl": -2
+ },
+ "preflight": {
+  "temp_c": null,
+  "throttled": null
+ },
+ "experiment": {
+  "experiment": {
+   "name": "bvlos-quic-ablation",
+   "mode": "local",
+   "blocks": 2,
+   "seed": 20261019,
+   "configs": [
+    "B0",
+    "B1a",
+    "B1b",
+    "B2"
+   ],
+   "scenarios": [
+    "M1",
+    "M2"
+   ],
+   "runs_dir": "runs_local",
+   "pilot_dir": "runs_local_pilot"
+  },
+  "timing": {
+   "warmup_s": 10,
+   "measure_s": 60,
+   "drain_s": 2,
+   "temp_start_max_c": 55.0,
+   "cooldown_timeout_s": 600
+  },
+  "probe": {
+   "hz": 5,
+   "n": 300,
+   "deadline_ms": 2000,
+   "ids_file": "config/probe_ids_local.txt"
+  },
+  "stability": {
+   "duration_s": 1800,
+   "probe_hz": 1,
+   "ids_file": "config/probe_ids_stability.txt"
+  },
+  "video": {
+   "mode": "synthetic",
+   "backend": "v4l2",
+   "clip": "data/clip.mp4",
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "gop": 30,
+   "fixed_bps": 2500000,
+   "min_bps": 500000,
+   "max_bps": 2500000,
+   "age_limit_ms": 300,
+   "queue_max_bytes": 1048576
+  },
+  "rate": {
+   "rtt_ref_ms": 66.68
+  },
+  "net": {
+   "pc_if": "enp3s0",
+   "pi_ssh": "pi@10.10.0.2",
+   "pi_dir": "/home/pi/bvlos-testbed",
+   "pc_local_ip": "10.10.0.1",
+   "pi_local_ip": "10.10.0.2",
+   "pi_test_ip": "10.30.0.2",
+   "gcs_ip": "10.20.0.2",
+   "quic_port": 4433,
+   "adapter_port": 14601,
+   "companion_port": 14600,
+   "instr_port": 15000,
+   "ul_limit_bytes": 256000,
+   "dl_rate": 10000000,
+   "ul_delay_ms": 50,
+   "dl_delay_ms": 15,
+   "htb_burst": 1600
+  },
+  "sitl": {
+   "ardupilot_dir": "/home/user/ardupilot",
+   "binary": "build/sitl/bin/arduplane",
+   "home": "-7.7713,110.3775,100,90",
+   "defaults": "Tools/autotest/models/plane.parm",
+   "extra_params": "config/sitl_params.parm",
+   "mission": "config/mission_corridor.waypoints",
+   "start_wp": 3,
+   "connect_prepare": "tcp:127.0.0.1:5760",
+   "connect_adapter": "tcp:127.0.0.1:5762"
+  },
+  "paths": {
+   "companion_bin": "target/release/companion",
+   "gcs_bin": "target/release/gcs",
+   "certs": "certs"
+  }
+ },
+ "probe_hz": 5,
+ "measure_s": 60,
+ "checksums": {
+  "config/experiment_local.toml": "e5b66ece869b1229d44c8a48fdcbd7fa197ee391763d2fc29644e5401b70ec13",
+  "config/probe_ids_local.txt": "7f64f6ef1cdab79438c93d39e08ed02d17cff8a62b77e8c91dcdbf7f2cf6860b",
+  "config/mission_corridor.waypoints": "2c851e3fc495b65d2a9298b657ff641b5bfc430bc48899cd489e9059c183287d",
+  "config/sitl_params.parm": "f794ea7c435291ffe257fe0f673506db492965bae8f033eb98334aeb90131e45",
+  "Cargo.lock": "cdb9bad150f51b5ea42711e0dbc1d422e95bd01dfc928876e2139e4385be8b63"
+ },
+ "versions": {
+  "git": "",
+  "uname_pc": {
+   "system": "Linux",
+   "node": "vm",
+   "release": "6.18.44-fc-v139",
+   "version": "#1 SMP PREEMPT_DYNAMIC @0",
+   "machine": "x86_64",
+   "processor": "x86_64"
+  },
+  "rustc": "",
+  "tc": null,
+  "gst": null,
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]"
+ }
+}
