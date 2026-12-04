@@ -4,6 +4,12 @@
 /calib_runs/
 /results/
 /results_*/
+
+# Dataset terkurasi dilacak; arsip penuh (--full) tidak boleh masuk git
+/dataset/**/*.h264
+/dataset/**/*.log
+/dataset/**/sitl/
+/dataset_full/
 /calib/out_tc/
 /calib/out_tc_clab/
 /calib/*.log

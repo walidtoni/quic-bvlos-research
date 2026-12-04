@@ -1,0 +1,150 @@
+{
+ "run_id": "b5-B2-M2",
+ "config": "B2",
+ "scenario": "M2",
+ "mode": "hwil",
+ "t_start_ns": 13692787347276,
+ "t_end_ns": 13884957153436,
+ "exit_codes": {
+  "gcs": 0,
+  "comp": 0,
+  "enc": 0,
+  "monitor": 0,
+  "adapter": 0,
+  "dec": 0,
+  "instr": 0,
+  "emu": -2,
+  "sitl": -2
+ },
+ "preflight": {
+  "temp_c": 65.9,
+  "throttled": "0x0"
+ },
+ "wall_start": "2026-11-24T19:37:14+0700",
+ "wall_end": "2026-11-24T19:40:27+0700",
+ "experiment": {
+  "experiment": {
+   "name": "bvlos-quic-ablation",
+   "mode": "hwil",
+   "blocks": 5,
+   "seed": 20261019,
+   "configs": [
+    "B0",
+    "B1a",
+    "B1b",
+    "B2"
+   ],
+   "scenarios": [
+    "M1",
+    "M2"
+   ],
+   "runs_dir": "runs",
+   "pilot_dir": "runs_pilot"
+  },
+  "timing": {
+   "warmup_s": 10,
+   "measure_s": 60,
+   "drain_s": 2,
+   "temp_start_max_c": 70.0,
+   "cooldown_timeout_s": 600
+  },
+  "probe": {
+   "hz": 5,
+   "n": 300,
+   "deadline_ms": 2000,
+   "ids_file": "config/probe_ids.txt"
+  },
+  "stability": {
+   "duration_s": 1800,
+   "probe_hz": 1,
+   "ids_file": "config/probe_ids_stability.txt"
+  },
+  "video": {
+   "mode": "encoder",
+   "backend": "x264",
+   "clip": "data/clip.mp4",
+   "width": 1280,
+   "height": 720,
+   "fps": 30,
+   "gop": 30,
+   "fixed_bps": 2500000,
+   "min_bps": 500000,
+   "max_bps": 2500000,
+   "age_limit_ms": 300,
+   "queue_max_bytes": 1048576,
+   "save_received": true
+  },
+  "rate": {
+   "rtt_ref_ms": 65.31,
+   "increase_rule": "median"
+  },
+  "net": {
+   "pc_if": "enp1s0",
+   "pi_ssh": "haydar@10.10.0.2",
+   "pi_dir": "/home/haydar/bvlos-testbed",
+   "pc_local_ip": "10.10.0.1",
+   "pi_local_ip": "10.10.0.2",
+   "pi_test_ip": "10.30.0.2",
+   "gcs_ip": "10.20.0.2",
+   "quic_port": 4433,
+   "adapter_port": 14601,
+   "companion_port": 14600,
+   "instr_port": 15000,
+   "ul_limit_bytes": 256000,
+   "dl_rate": 10000000,
+   "ul_delay_ms": 50,
+   "dl_delay_ms": 15,
+   "htb_burst": 1600
+  },
+  "sitl": {
+   "ardupilot_dir": "../../project/tools/ardupilot-sitl",
+   "binary": "build/sitl/bin/arduplane",
+   "home": "-7.7713,110.3775,100,90",
+   "defaults": "Tools/autotest/models/plane.parm",
+   "extra_params": "config/sitl_params.parm",
+   "mission": "config/mission_corridor.waypoints",
+   "start_wp": 3,
+   "connect_prepare": "tcp:127.0.0.1:5760",
+   "connect_adapter": "tcp:127.0.0.1:5762"
+  },
+  "paths": {
+   "companion_bin": "target/aarch64-unknown-linux-gnu/release/companion",
+   "gcs_bin": "target/release/gcs",
+   "certs": "certs"
+  }
+ },
+ "probe_hz": 5,
+ "measure_s": 60,
+ "checksums": {
+  "config/experiment.toml": "84db385091b5cda7487f505e48ba4856bcb016ccf7495227ed7e311a848d0aa5",
+  "config/probe_ids.txt": "00b770a6c8c680b9e8202c50c2f2fb756d94dd685ccca4b77d2fd78c0dec601f",
+  "config/mission_corridor.waypoints": "2c851e3fc495b65d2a9298b657ff641b5bfc430bc48899cd489e9059c183287d",
+  "config/sitl_params.parm": "77ecf2032f2aa1f76b24a8d92e3c91f5e5f546c5831279aaf0dcdfe9577e9de1",
+  "Cargo.lock": "b195a546b29a0afa08e32be9690f2317ba9eff294201ac977942e54acf166543",
+  "data/clip.mp4": "95ef10a058a46da66fe5dd7539ec9b878cce85eebe3e55238e9201f2e5207255",
+  "target/release/gcs": "1544fec76f17a3ce918969089e226bae3926f560641681e4da430f89dfc3e236",
+  "target/aarch64-unknown-linux-gnu/release/companion": "e68716ef1056071ed3ec8a0d801799c75a6646f96bcc0b2a3ec9879cbd0d20b6",
+  "arduplane": "26f3cc9e8679ccd348941f54902e892db64b605018b6b495e1e83776e42be847"
+ },
+ "video_source": "data/clip.mp4",
+ "versions": {
+  "git": "670fba286509f67632f7ffe847bb1321eb621603",
+  "git_dirty": false,
+  "uname_pc": {
+   "system": "Linux",
+   "node": "tony-acer",
+   "release": "7.0.0-43-generic",
+   "version": "#43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2",
+   "machine": "x86_64",
+   "processor": "x86_64"
+  },
+  "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)",
+  "tc": "tc utility, iproute2-6.1.0, libbpf 1.3.0",
+  "gst": "gst-launch-1.0 version 1.24.2\nGStreamer 1.24.2\nhttps://launchpad.net/ubuntu/+source/gstreamer1.0",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "arduplane_git": "710b94a Plane: prepare for 4.4.0",
+  "pi_uname": "Linux raspberry-pi 6.18.39+rpt-rpi-2712 #1 SMP PREEMPT Debian 1:6.18.39-1+rpt1 (2026-07-29) aarch64 GNU/Linux",
+  "pi_gst": "gst-launch-1.0 version 1.26.2",
+  "pi_os": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\""
+ }
+}

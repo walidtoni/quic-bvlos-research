@@ -1,0 +1,90 @@
+# Mode PENGEMBANGAN "clab": turunan experiment.toml; hanya bagian bertanda [clab] yang berbeda.
+# tc nyata (HTB + bfifo + netem) di container emu/clab.py, SITL nyata, companion x86 di container `uav`
+# pengganti Pi. Memvalidasi pipa lab tanpa root dan tanpa Pi. HASIL BUKAN DATA UTAMA.
+#
+# Konfigurasi eksperimen — DIBEKUKAN setelah pilot (Subbab 3.1 dan 3.5).
+# Setiap perubahan setelah pembekuan mewajibkan kalibrasi ulang dan pengulangan
+# seluruh kelompok perbandingan yang terdampak.
+
+[experiment]
+name = "bvlos-quic-ablation"
+mode = "clab"              # [clab] tc di Containerlab, tanpa Pi
+blocks = 5                 # lima blok, tiap blok memuat 8 kombinasi dalam urutan acak (Subbab 3.4)
+seed = 20261019            # seed urutan blok — dicatat di manifest
+configs = ["B0", "B1a", "B1b", "B2"]
+scenarios = ["M1", "M2"]
+runs_dir = "runs_clab_inc"   # perbandingan aturan naik (pilot, bukan data utama)
+pilot_dir = "runs_clab_pilot"   # [clab]
+
+[timing]
+warmup_s = 10
+measure_s = 60
+drain_s = 2
+temp_start_max_c = 55.0    # rentang suhu awal Pi — tetapkan dari pilot, lalu bekukan
+cooldown_timeout_s = 600
+
+[probe]
+hz = 5
+n = 300
+deadline_ms = 2000
+ids_file = "config/probe_ids.txt"   # hasil verify_probe_ids.py (300 ID UNSUPPORTED)
+
+[stability]
+duration_s = 1800
+probe_hz = 1               # 1 Hz → 1.800 ID unik; keputusan ini dibekukan sebelum pilot
+ids_file = "config/probe_ids_stability.txt"
+
+[video]
+mode = "encoder"           # "encoder" (GStreamer) | "synthetic" (hanya pengembangan)
+testsrc = false            # data/clip.mp4 (lihat data/clip.json)
+backend = "x264"           # [clab] tidak ada encoder HW di PC
+clip = "data/clip.mp4"
+width = 1280
+height = 720
+fps = 30                   # fallback: 640x480 @ 15 fps (Batasan 1.3 butir 7)
+gop = 30
+fixed_bps = 2500000
+min_bps = 500000
+max_bps = 2500000
+age_limit_ms = 300
+queue_max_bytes = 1048576
+save_received = true      # simpan bitstream video yang diterima GCS (received.h264), dokumentasi visual; bukan metrik
+
+[rate]
+rtt_ref_ms = 65.26          # WAJIB diisi dari calib_rttref.py sebelum data utama
+increase_rule = "all"
+
+[net]
+pc_if = "enp1s0"           # NIC Ethernet PC lab (cek `ip -br link`)
+pi_ssh = "pi@10.10.0.2"
+pi_dir = "/home/pi/bvlos-testbed"
+pc_local_ip = "172.30.31.1"   # [clab] gateway jaringan manajemen = PC
+pi_local_ip = "172.30.31.10"  # [clab] container uav (mgmt)
+pi_test_ip = "10.30.0.2"
+gcs_ip = "10.20.0.2"
+quic_port = 4433
+adapter_port = 14601
+companion_port = 14600
+instr_port = 15000
+ul_limit_bytes = 256000
+dl_rate = 10000000
+ul_delay_ms = 50
+dl_delay_ms = 15
+htb_burst = 1600
+
+[sitl]
+# Perintah awal ArduPlane SITL (jalankan dari root repositori ArduPilot yang dibekukan).
+ardupilot_dir = "../../project/tools/ardupilot-sitl"   # ArduPlane V4.4.0 (710b94a8) di project/tools; relatif terhadap root testbed
+binary = "build/sitl/bin/arduplane"
+home = "-7.7713,110.3775,100,90"
+defaults = "Tools/autotest/models/plane.parm"
+extra_params = "config/sitl_params.parm"
+mission = "config/mission_corridor.waypoints"
+start_wp = 3               # nomor urut misi titik kerja pertama (E = 2 km); run dimulai setelah MISSION_CURRENT > 3
+connect_prepare = "tcp:127.0.0.1:5760"
+connect_adapter = "tcp:127.0.0.1:5762"
+
+[paths]
+companion_bin = "target/release/companion"   # [clab] x86
+gcs_bin = "target/release/gcs"
+certs = "certs"

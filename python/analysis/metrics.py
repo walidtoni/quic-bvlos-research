@@ -43,7 +43,12 @@ def p95_nearest_rank(x):
 
 
 def _read(path, **kw):
-    return pd.read_csv(path, **kw) if os.path.exists(path) and os.path.getsize(path) > 0 else None
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        return pd.read_csv(path, **kw)
+    gz = path + ".gz"
+    if os.path.exists(gz) and os.path.getsize(gz) > 0:
+        return pd.read_csv(gz, **kw)
+    return None
 
 
 def _instr(path, header_src):

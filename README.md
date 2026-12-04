@@ -3,7 +3,7 @@
 Kode penelitian skripsi **"Perancangan dan Evaluasi Arsitektur Komunikasi Terpadu untuk
 Trafik Kendali, Telemetri, dan Video pada UAV BVLOS"** (Walid Syaadan Sulthoni, Elins
 FMIPA UGM). Mewujudkan metodologi Bab 3 proposal revisi-1: empat konfigurasi
-B0/B1a/B1b/B2 × dua skenario M1/M2, 40 run HWIL Raspberry Pi 4, satu uji stabilitas 30 menit.
+B0/B1a/B1b/B2 × dua skenario M1/M2, 40 run HWIL Raspberry Pi 5, satu uji stabilitas 30 menit.
 
 Dokumentasi teknis lengkap (arsitektur, protokol, kalibrasi, skema data, rumus analisis,
 checklist) ada di dokumen pendamping "Dokumentasi Teknis Testbed UAV BVLOS QUIC".
@@ -18,7 +18,7 @@ opsional, terminal terpisah tanpa sudo).
 
 | Mode | Konfigurasi | Emulator | SITL | Companion/encoder | Root | Untuk |
 |---|---|---|---|---|---|---|
-| `hwil` | `config/experiment.toml` | `tc` di namespace (`emu/netns_setup.sh`) | ArduPlane 4.4.0 | Raspberry Pi 4 (SSH) | ya | **data utama** |
+| `hwil` | `config/experiment.toml` | `tc` di namespace (`emu/netns_setup.sh`) | ArduPlane 4.4.0 | Raspberry Pi 5 (SSH) | ya | **data utama** |
 | `clab` | `config/experiment_clab.toml` | `tc` di Containerlab (`emu/clab.py`), susunan identik | ArduPlane 4.4.0 | container `uav` (x86) | tidak | validasi pipa lab sebelum Pi |
 | `local` | `config/experiment_dev_sitl.toml` | `emu/udp_emu.py` | ArduPlane 4.4.0 | proses PC, x264 | tidak | pengembangan sitl/adapter/video |
 | `local` | `config/experiment_local.toml` | `emu/udp_emu.py` | `sitl_stub.py` | proses PC, video sintetis | tidak | uji asap cepat |
@@ -81,6 +81,24 @@ sudo -E ~/venv-ardupilot/bin/python3 python/orchestrator.py stability
 cd python && python3 -m analysis.analyze ../runs --out ../results
 ```
 
+## Dataset
+
+Repositori ini juga menjadi arsip dataset penelitian pada tag
+`dataset-freeze-1` (konfigurasi beku: `freeze-1`):
+<https://github.com/walidtoni/quic-bvlos-research>. Dataset terkurasi
+(±45 MB) berisi 40 run utama, satu uji stabilitas, `results/` beku, dan
+konfigurasi. Berkas besar seperti `received.h264`, log, dan `sitl/` tidak
+disertakan; `pi/queues.csv` disimpan sebagai `.gz`.
+
+```bash
+python3 scripts/export_dataset.py          # tulis dataset/ terkurasi
+python3 scripts/export_dataset.py --full   # arsip lengkap (~2 GB, lokal)
+cd python && python3 -m analysis.analyze ../dataset/runs --out /tmp/repro
+```
+
+Rincian isi, checksum, dan cara reproduksi ada di `dataset/README.md`.
+Lisensi kode: MIT (`LICENSE`). Lisensi data: CC BY 4.0 (`LICENSE-DATA`).
+
 ## Struktur
 
 | Lokasi | Isi |
@@ -99,4 +117,4 @@ cargo test -p tbcore
 cd python && python3 tests/run_all.py      # atau: python3 -m pytest tests
 ```
 
-Lisensi: MIT. `config/probe_ids_local.txt` berasal dari `sitl_stub.py` dan **tidak boleh** dipakai pada SITL nyata.
+Lisensi kode: MIT; lisensi data: CC BY 4.0. `config/probe_ids_local.txt` berasal dari `sitl_stub.py` dan **tidak boleh** dipakai pada SITL nyata.

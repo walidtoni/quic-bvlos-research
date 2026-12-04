@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code or dataset, please cite it as below."
+title: "BVLOS QUIC integrated command, telemetry, and video testbed"
+abstract: >-
+  Testbed and curated dataset for evaluating an integrated communication
+  architecture for command, telemetry, and video traffic of BVLOS UAVs over
+  QUIC, including four ablation configurations and two capacity scenarios
+  across five randomized blocks.
+authors:
+  - family-names: Sulthoni
+    given-names: Walid Syaadan
+    affiliation: "Universitas Gadjah Mada"
+date-released: 2026-12-01
+version: "freeze-1"
+repository-code: "https://github.com/walidtoni/quic-bvlos-research"
+license: MIT
+keywords:
+  - UAV
+  - BVLOS
+  - QUIC
+  - telemetry
+  - video
+  - network emulation

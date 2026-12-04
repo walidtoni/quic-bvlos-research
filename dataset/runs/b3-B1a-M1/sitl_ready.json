@@ -1,0 +1,15 @@
+{
+ "ready_monotonic_ns": 10438801169626,
+ "prepare_s": 117.0,
+ "mission_items": 10,
+ "mission_current": 4,
+ "mode": "AUTO",
+ "armed": true,
+ "lat": -7.7713,
+ "lon": 110.3957348,
+ "rel_alt_m": 100.022,
+ "ground_speed_mps": 20.52000974658638,
+ "e_km": 2.011245539090831,
+ "n_km": 0.0,
+ "r_km": 2.011245539090831
+}
