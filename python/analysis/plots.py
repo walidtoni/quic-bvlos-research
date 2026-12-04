@@ -6,6 +6,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 from . import metrics as M  # noqa: E402
 
@@ -228,34 +229,55 @@ def stability_plot(runs_dir, out):
         return
     r = M.load_run(d)
     fig, axs = plt.subplots(4, 1, figsize=(9, 10), sharex=True)
-    edges = np.arange(0, 1800 + 1, 180)
-    lo, hi = edges[:-1], edges[1:]
-    mid = (lo + hi) / 2
-    p95 = [M.rtt_stats(r, a, b).get("p95_bounded_ms", np.nan) for a, b in zip(lo, hi)]
-    aoi = [M.mean_aoi_ms(r, a, b) for a, b in zip(lo, hi)]
-    tdec = (r.decoded["t_complete_ns"] - r.t0) / 1e9
-    cnt, _ = np.histogram(tdec, bins=edges)
-    fps = cnt / 180.0
-    axs[0].plot(mid, p95, "o-", color="#111827")
+
+    p = r.probes.sort_values("t_sched_ns")
+    tp = (p["t_sched_ns"] - r.t0) / 1e9
+    rtt = M.bounded_rtt(p)
+    roll_p95 = pd.Series(rtt, index=pd.to_timedelta(tp, unit="s")).rolling(
+        "180s", min_periods=30
+    ).quantile(0.95)
+    axs[0].plot(tp, rtt, ".", ms=2.5, color="#111827", alpha=0.45, label="RTT per probe")
+    axs[0].plot(tp, roll_p95.to_numpy(), "-", color="#dc2626", lw=0.9, label="P95 bergulir 180 s")
     axs[0].axhline(150, ls="--", color="k", lw=0.8)
-    axs[0].set_ylabel("P95 RTT (ms)")
-    axs[1].plot(mid, aoi, "o-", color="#111827")
+    axs[0].set_ylabel("RTT (ms)")
+    axs[0].set_ylim(0, max(160, np.nanmax(rtt) * 1.08))
+    axs[0].legend(fontsize=7, loc="upper right")
+
+    aoi = np.array([M.mean_aoi_ms(r, t, t + 1) for t in range(1800)])
+    t_aoi = np.arange(1800) + 0.5
+    roll_aoi = pd.Series(aoi).rolling(60, center=True, min_periods=10).mean()
+    axs[1].plot(t_aoi, aoi, "-", lw=0.6, color="#111827", alpha=0.55, label="AoI rerata per detik")
+    axs[1].plot(t_aoi, roll_aoi.to_numpy(), "-", color="#dc2626", lw=0.9, label="rerata bergulir 60 s")
     axs[1].axhline(250, ls="--", color="k", lw=0.8)
     axs[1].set_ylabel("AoI telemetri (ms)")
-    axs[2].plot(mid, fps, "o-", color="#111827")
+    axs[1].set_ylim(0, 260)
+    axs[1].legend(fontsize=7, loc="upper right")
+
+    tdec = (r.decoded["t_complete_ns"] - r.t0) / 1e9
+    edges = np.arange(0, 1800 + 1, 1)
+    cnt, _ = np.histogram(tdec, bins=edges)
+    roll_fps = pd.Series(cnt, index=edges[:-1]).rolling(
+        30, center=True, min_periods=10
+    ).mean()
+    axs[2].step(edges[:-1], cnt, where="post", lw=0.5, color="#111827", alpha=0.35, label="frame/s per detik")
+    axs[2].plot(edges[:-1], roll_fps.to_numpy(), "-", color="#dc2626", lw=0.9, label="rerata bergulir 30 s")
     axs[2].axhline(27, ls="--", color="k", lw=0.8)
     axs[2].set_ylabel("laju dekode (frame/s)")
+    axs[2].set_ylim(0, max(35, int(np.nanmax(cnt)) + 2))
+    axs[2].legend(fontsize=7, loc="upper right")
+
     axs[3].set_ylabel("RSS encoder (MB)")
     if r.res is not None:
         t = (r.res["pc_rx_ns"] - r.t0) / 1e9
-        axs[3].plot(t, r.res["rss_encoder_bytes"] / 1e6, color="#059669", label="RSS encoder")
+        axs[3].plot(t, r.res["rss_encoder_bytes"] / 1e6, color="#059669", lw=0.8, label="RSS encoder")
         ax4 = axs[3].twinx()
-        ax4.plot(t, r.res["temp_c"], color="#d97706", lw=0.8, label="suhu")
+        ax4.plot(t, r.res["temp_c"], color="#d97706", lw=0.6, alpha=0.7, label="suhu")
         ax4.axhline(80, ls="--", color="k", lw=0.8)
         ax4.set_ylabel("suhu (°C)")
         thr = sorted(set(str(x) for x in r.res["throttled"].dropna()))
         axs[3].set_title("throttled=" + ", ".join(thr), fontsize=9)
     axs[3].set_xlabel("t (s)")
+
     for ax in axs:
         ax.set_xlim(0, 1800)
         ax.grid(alpha=0.3)
