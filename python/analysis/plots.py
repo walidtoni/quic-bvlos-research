@@ -236,7 +236,7 @@ def stability_plot(runs_dir, out):
     roll_p95 = pd.Series(rtt, index=pd.to_timedelta(tp, unit="s")).rolling(
         "180s", min_periods=30
     ).quantile(0.95)
-    axs[0].plot(tp, rtt, ".", ms=2.5, color="#111827", alpha=0.45, label="RTT per probe")
+    axs[0].plot(tp, rtt, "-", lw=0.6, color="#111827", alpha=0.55, label="RTT per probe")
     axs[0].plot(tp, roll_p95.to_numpy(), "-", color="#dc2626", lw=0.9, label="P95 bergulir 180 s")
     axs[0].axhline(150, ls="--", color="k", lw=0.8)
     axs[0].set_ylabel("RTT (ms)")
