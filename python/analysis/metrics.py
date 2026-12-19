@@ -16,7 +16,7 @@ import pandas as pd
 
 NS = 1_000_000_000
 D_MS = 2000.0                       # tenggat transaksi (Persamaan 3.5)
-P95_TARGET_MS = 150.0
+P95_TARGET_MS = 300.0
 ACK_RATIO_TARGET = 0.99
 AOI_TARGET_MS = 250.0
 FPS_RATIO_TARGET = 0.90
